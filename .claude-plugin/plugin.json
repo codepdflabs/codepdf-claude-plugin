@@ -1,0 +1,20 @@
+{
+  "name": "codepdf",
+  "version": "2.0.0",
+  "description": "Generate PDF templates and production source code across 23 libraries with zero-knowledge AES-GCM encrypted live PDF preview links and passwords.",
+  "author": {
+    "name": "CodePDF"
+  },
+  "repository": "https://github.com/codepdflabs/codepdf-claude-plugin",
+  "license": "MIT",
+  "keywords": [
+    "pdf",
+    "mcp",
+    "template",
+    "react-pdf",
+    "reportlab",
+    "weasyprint",
+    "pdf-lib",
+    "cloudflare"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "codepdf": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/stdio.mjs"],
+      "env": {
+        "CODEPDF_BASE_URL": "https://codepdf.dev"
+      }
+    }
+  }
+}

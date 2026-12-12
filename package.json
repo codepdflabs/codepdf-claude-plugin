@@ -1,0 +1,22 @@
+{
+  "name": "codepdf-claude-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "codepdf-claude-mcp": "./dist/stdio.mjs"
+  },
+  "scripts": {
+    "build:stdio": "esbuild src/stdio.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/stdio.mjs --banner:js=\"#!/usr/bin/env node\"",
+    "dev:worker": "wrangler dev",
+    "deploy:worker": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250901.0",
+    "@types/node": "^22.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.8.0",
+    "wrangler": "^4.0.0"
+  }
+}

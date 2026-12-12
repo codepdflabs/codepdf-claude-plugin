@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "codepdf",
+  "description": "Official CodePDF plugins for Claude Code.",
+  "owner": {
+    "name": "CodePDF Labs",
+    "email": "support@codepdf.dev",
+    "url": "https://github.com/codepdflabs"
+  },
+  "plugins": [
+    {
+      "name": "codepdf",
+      "version": "2.0.0",
+      "description": "Generate PDF templates and production source code across 23 libraries with zero-knowledge AES-GCM encrypted live PDF preview links and passwords.",
+      "category": "development",
+      "homepage": "https://codepdf.dev/mcp",
+      "source": "./"
+    }
+  ]
+}

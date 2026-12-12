@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodePDF Claude MCP Preview &amp; Code</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #faf9f5;
+      color: #1c1917;
+    }
+    .card {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e7e5e4;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f5f5f4;
+      border: 1px solid #e7e5e4;
+    }
+    .credentials {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fafaf9;
+      border: 1px solid #e7e5e4;
+    }
+    .cred-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .cred-label {
+      display: block;
+      font-size: 11px;
+      color: #78716c;
+      margin-bottom: 4px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+    .password-input {
+      width: 100%;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 12px;
+    }
+    .password-input:focus {
+      outline: 2px solid #2563eb;
+      border-radius: 4px;
+    }
+    .copy-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    button {
+      min-inline-size: 24px;
+      min-block-size: 28px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid #d6d3d1;
+      background: #ffffff;
+      color: #1c1917;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #f5f5f4;
+    }
+    a.preview-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #1c1917;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    pre {
+      margin: 0;
+      background: #1c1917;
+      color: #f5f5f4;
+      padding: 14px;
+      border-radius: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 320px;
+    }
+    .tip {
+      font-size: 11px;
+      color: #059669;
+      opacity: 0;
+      transition: opacity 150ms ease;
+    }
+    .copy-button[data-copied] + .tip {
+      opacity: 1;
+    }
+    .copy-button[data-failed] + .tip {
+      opacity: 1;
+      color: #dc2626;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .prompt-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #57534e;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <h1 id="doc-title" class="title">CodePDF Template</h1>
+      <span id="lib-badge" class="badge">react-pdf-renderer</span>
+    </div>
+
+    <div class="credentials">
+      <div class="cred-row">
+        <div class="cred-body">
+          <div class="cred-label">Live PDF Preview URL</div>
+          <div id="preview-url" class="mono">Waiting for generation…</div>
+        </div>
+        <span class="copy-group">
+          <button type="button" class="copy-button" command="--copy" commandfor="preview-url" aria-label="Copy live preview URL">Copy URL</button>
+          <span class="tip" role="status"></span>
+        </span>
+      </div>
+
+      <div class="cred-row">
+        <div class="cred-body">
+          <label for="preview-password" class="cred-label">Zero-Knowledge Decryption Password</label>
+          <input
+            id="preview-password"
+            class="password-input"
+            type="password"
+            readonly
+            autocomplete="current-password"
+            value="Waiting…"
+          />
+        </div>
+        <span class="copy-group">
+          <button type="button" id="toggle-password-btn" aria-pressed="false" aria-controls="preview-password">Show</button>
+          <button type="button" class="copy-button" command="--copy" commandfor="preview-password" aria-label="Copy decryption password">Copy Password</button>
+          <span class="tip" role="status"></span>
+        </span>
+      </div>
+    </div>
+
+    <pre><code id="generated-code">// Generated source code will appear here</code></pre>
+
+    <div class="actions">
+      <a id="open-preview-link" class="preview-cta" href="https://codepdf.dev" target="_blank" rel="noopener noreferrer">Open Live PDF Preview ↗</a>
+      <span class="copy-group">
+        <button type="button" class="copy-button" command="--copy" commandfor="generated-code" aria-label="Copy generated source code">Copy Code</button>
+        <span class="tip" role="status"></span>
+      </span>
+    </div>
+
+    <p class="prompt-note">
+      Encrypted end-to-end with AES-GCM. The password is not included in the link — copy and share the password separately so recipients can open the preview.
+    </p>
+  </div>
+
+  <script>
+    const ALLOWED_ORIGINS = new Set([
+      'https://claude.ai',
+      'https://claude.com',
+      'https://chatgpt.com',
+      'https://chat.openai.com',
+    ]);
+    const copyTimers = new WeakMap();
+    let lastCopyMessage = '';
+
+    function toSafeHttpUrl(value) {
+      if (typeof value !== 'string') return null;
+      try {
+        const parsed = new URL(value.trim());
+        if (parsed.origin === 'null') return null;
+        if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+        return parsed.href;
+      } catch {
+        return null;
+      }
+    }
+
+    function reportCopy(button, ok) {
+      const tip = button.nextElementSibling;
+      if (!tip) return;
+      clearTimeout(copyTimers.get(button));
+      button.removeAttribute('data-copied');
+      button.removeAttribute('data-failed');
+      let message = ok ? 'Copied' : 'Copy failed';
+      if (message === lastCopyMessage) {
+        message += '\u00A0';
+      }
+      lastCopyMessage = message;
+      tip.textContent = '';
+      void button.offsetWidth;
+      button.setAttribute(ok ? 'data-copied' : 'data-failed', '');
+      requestAnimationFrame(() => {
+        tip.textContent = message;
+      });
+      copyTimers.set(
+        button,
+        setTimeout(() => {
+          button.removeAttribute('data-copied');
+          button.removeAttribute('data-failed');
+          tip.textContent = '';
+        }, 2000)
+      );
+    }
+
+    async function handleCopy(button, target) {
+      if (!target) return;
+      const raw = 'value' in target && typeof target.value === 'string' ? target.value : target.textContent;
+      const text = raw ? raw.trim() : '';
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        reportCopy(button, true);
+      } catch {
+        reportCopy(button, false);
+      }
+    }
+
+    if ('CommandEvent' in window) {
+      document.addEventListener(
+        'command',
+        (event) => {
+          if (event.command === '--copy') {
+            handleCopy(event.source, event.target);
+          }
+        },
+        true
+      );
+    } else {
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('button[command="--copy"]');
+        if (!button) return;
+        const targetId = button.getAttribute('commandfor');
+        const target = targetId ? document.getElementById(targetId) : null;
+        handleCopy(button, target);
+      });
+    }
+
+    const toggleBtn = document.getElementById('toggle-password-btn');
+    const passwordInput = document.getElementById('preview-password');
+    if (toggleBtn && passwordInput) {
+      toggleBtn.addEventListener('click', () => {
+        const nextPressed = toggleBtn.getAttribute('aria-pressed') !== 'true';
+        toggleBtn.setAttribute('aria-pressed', String(nextPressed));
+        toggleBtn.textContent = nextPressed ? 'Hide' : 'Show';
+        passwordInput.type = nextPressed ? 'text' : 'password';
+      });
+    }
+
+    function applyToolPayload(data) {
+      if (!data || typeof data !== 'object') return;
+      const titleEl = document.getElementById('doc-title');
+      const libEl = document.getElementById('lib-badge');
+      const urlEl = document.getElementById('preview-url');
+      const codeEl = document.getElementById('generated-code');
+      const linkEl = document.getElementById('open-preview-link');
+
+      if (data.projectName && titleEl) titleEl.textContent = String(data.projectName);
+      if (data.library && libEl) libEl.textContent = String(data.library);
+
+      const safeUrl = toSafeHttpUrl(data.previewUrl || data.shareUrl);
+      if (safeUrl && urlEl && linkEl) {
+        urlEl.textContent = safeUrl;
+        linkEl.href = safeUrl;
+      }
+      if (data.password && passwordInput) {
+        passwordInput.value = String(data.password);
+      }
+      if (data.code && codeEl) codeEl.textContent = String(data.code);
+    }
+
+    function isTrustedMessageOrigin(event) {
+      if (!event || !event.origin || event.origin === 'null') return false;
+      if ('Origin' in globalThis) {
+        try {
+          let sender;
+          try {
+            sender = globalThis.Origin.from(event);
+          } catch {
+            sender = globalThis.Origin.from(event.origin);
+          }
+          if (sender.opaque) return false;
+          for (const trusted of ALLOWED_ORIGINS) {
+            if (sender.isSameOrigin(globalThis.Origin.from(trusted))) return true;
+          }
+          return false;
+        } catch {
+          return false;
+        }
+      }
+      return ALLOWED_ORIGINS.has(event.origin);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (!isTrustedMessageOrigin(event)) return;
+      const msg = event.data;
+      if (msg && msg.method === 'ui/notifications/tool-result' && msg.params) {
+        applyToolPayload(msg.params.structuredContent || msg.params);
+      }
+    });
+  </script>
+</body>
+</html>
