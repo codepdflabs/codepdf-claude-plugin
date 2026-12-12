@@ -61,6 +61,40 @@ const WIDGET_URI = 'ui://widget/codepdf-preview.html';
 
 const CLAUDE_MCP_TOOLS = [
   {
+    name: 'discover_templates',
+    description:
+      'Search and browse CodePDF’s 100 built-in production PDF templates by use case, natural-language query, category, or exact slug before building from scratch. Pass the chosen templateSlug into create_template to customize and compile runnable code for any of 23 PDF libraries across 8 languages.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        query: {
+          type: 'string',
+          description:
+            'Natural-language use case or keywords (e.g., "SaaS subscription invoice", "HIPAA medical consent", "bill of lading").',
+        },
+        category: {
+          type: 'string',
+          description: 'Optional category filter (e.g., Business, Finance, Legal, Healthcare, HR, Logistics, Education, Certificates, Forms, Engineering).',
+        },
+        slug: {
+          type: 'string',
+          description: 'Optional exact template slug to inspect.',
+        },
+        limit: {
+          type: 'number',
+          description: 'Maximum matching templates to return (1–50, default 10).',
+        },
+      },
+    },
+    annotations: {
+      title: 'Discover Built-In PDF Templates',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
     name: 'create_template',
     description:
       'Create a new PDF template, data model, Draft 2020-12 JSON Schema, and runnable source code across 23 PDF libraries (never auto-uploads — ask the user first before calling share_template).',
@@ -505,6 +539,39 @@ export class ClaudePluginStdioServer {
       if (req.method === 'tools/call') {
         const name = String(req.params?.name || '');
         const args = (req.params?.arguments || {}) as Record<string, unknown>;
+
+        if (name === 'discover_templates') {
+          const headers: Record<string, string> = {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+          };
+          if (shareApiKey) headers.Authorization = `Bearer ${shareApiKey}`;
+          const mcpRes = await fetchImpl(`${baseUrl}/api/mcp`, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              jsonrpc: '2.0',
+              id: `discover-${Date.now()}`,
+              method: 'tools/call',
+              params: { name: 'discover_templates', arguments: args },
+            }),
+          });
+          if (!mcpRes.ok) {
+            throw new Error(`CodePDF discover_templates failed (${mcpRes.status})`);
+          }
+          const rpcJson = (await mcpRes.json()) as {
+            result?: { content?: Array<{ type: string; text: string }>; structuredContent?: unknown };
+            error?: { message: string };
+          };
+          if (rpcJson.error) {
+            throw new Error(rpcJson.error.message);
+          }
+          return {
+            jsonrpc: '2.0',
+            id: req.id,
+            result: rpcJson.result ?? { content: [{ type: 'text', text: '{}' }] },
+          };
+        }
 
         if (name === 'create_template' || name === 'edit_template') {
           const out = await generatePluginResponse(
