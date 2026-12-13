@@ -2,6 +2,12 @@
 
 Generates production PDF code across CodePDF's 23 supported libraries, encrypts the visual template client-side with zero-knowledge **AES-GCM + PBKDF2-SHA256**, publishes a **Live PDF Preview URL** along with its **Decryption Password**, and supports interactive **"See PDF preview?"** + **"Share with others?"** follow-up workflows.
 
+## Glama MCP Server Listing & Inspector
+
+View this plugin on [Glama MCP Servers](https://glama.ai/mcp/servers/codepdflabs/codepdf-claude-plugin) (and the hosted remote connector at [Glama Connectors](https://glama.ai/mcp/connectors/dev.codepdf/codepdf)) to:
+- Browse the server's tools and check its quality score
+- Test the server online using [MCP Inspector](https://glama.ai/mcp/inspector) before installing it locally
+
 ## Folder Contents
 
 - `.claude-plugin/plugin.json` — Claude Code plugin manifest (`codepdf`)
